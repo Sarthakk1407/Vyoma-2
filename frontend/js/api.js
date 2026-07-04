@@ -6,7 +6,7 @@
 //      placeholder with your Railway URL (no trailing slash),
 //      e.g. 'https://vyoma-backend-production.up.railway.app'
 // ============================================================
-const BACKEND_URL = 'https://REPLACE_WITH_YOUR_RAILWAY_URL.up.railway.app';
+const BACKEND_URL = 'https://vyoma-2-production-5cdf.up.railway.app';
 
 const API_ORIGIN = (() => {
   const h = location.hostname;
