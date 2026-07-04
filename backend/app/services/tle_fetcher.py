@@ -33,13 +33,16 @@ def _cache_age_seconds():
         return None
     return time.time() - cache.get("fetched_at", 0)
 
-def _fetch_from_celestrak():
-    headers = {"User-Agent": "Mozilla/5.0 (Vyoma-SSA Research Project)"}
-    response = requests.get(settings.TLE_SOURCE_URL, headers=headers, timeout=20)
-    if response.status_code != 200:
-        return None
+# Real debris catalogs from Celestrak (major fragmentation events)
+_DEBRIS_GROUPS = [
+    "cosmos-1408-debris",   # Russian ASAT test 2021
+    "fengyun-1c-debris",    # Chinese ASAT test 2007
+    "iridium-33-debris",    # Iridium-Cosmos collision 2009
+    "cosmos-2251-debris",   # Iridium-Cosmos collision 2009
+]
 
-    lines = response.text.strip().split("\n")
+def _parse_tle_text(text):
+    lines = text.strip().split("\n")
     triples = []
     for i in range(0, len(lines), 3):
         if i + 2 < len(lines):
@@ -48,6 +51,27 @@ def _fetch_from_celestrak():
                 "line1": lines[i + 1].strip(),
                 "line2": lines[i + 2].strip(),
             })
+    return triples
+
+def _fetch_from_celestrak():
+    headers = {"User-Agent": "Mozilla/5.0 (Vyoma-SSA Research Project)"}
+    triples = []
+
+    # Active satellites (primary catalog)
+    response = requests.get(settings.TLE_SOURCE_URL, headers=headers, timeout=20)
+    if response.status_code == 200:
+        triples.extend(_parse_tle_text(response.text))
+
+    # Real debris catalogs — best effort, skip any group that fails
+    for group in _DEBRIS_GROUPS:
+        try:
+            url = f"https://celestrak.org/NORAD/elements/gp.php?GROUP={group}&FORMAT=tle"
+            resp = requests.get(url, headers=headers, timeout=20)
+            if resp.status_code == 200:
+                triples.extend(_parse_tle_text(resp.text))
+        except Exception:
+            continue
+
     return triples or None
 
 def _generate_mock():
