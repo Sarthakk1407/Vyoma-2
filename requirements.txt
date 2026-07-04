@@ -1,0 +1,2 @@
+# Railway/Railpack shim — real dependencies live in backend/
+-r backend/requirements.txt
