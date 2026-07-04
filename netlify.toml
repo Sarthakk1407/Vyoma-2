@@ -1,0 +1,27 @@
+# ===========================
+# Vyoma Space SSA — Netlify (static frontend)
+# ===========================
+# The frontend is plain static HTML/CSS/JS — no build step needed.
+# server.js/express are only for local dev; Netlify serves the files directly.
+
+[build]
+  base = "frontend"
+  publish = "."
+  command = ""
+
+# Serve pretty URLs (/dashboard -> dashboard.html) in addition to the
+# explicit .html links the app already uses.
+[[redirects]]
+  from = "/dashboard"
+  to = "/dashboard.html"
+  status = 200
+[[redirects]]
+  from = "/login"
+  to = "/login.html"
+  status = 200
+
+# Fallback: unknown path -> landing page.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 404

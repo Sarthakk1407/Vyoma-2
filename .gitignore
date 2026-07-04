@@ -1,0 +1,110 @@
+# ===========================
+# Vyoma Space SSA — .gitignore
+# ===========================
+
+# ---- OS Generated ----
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# ---- IDE / Editor ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+.classpath
+*.sublime-project
+*.sublime-workspace
+
+# ---- Claude / AI Agent ----
+.claude/
+
+# ---- Node.js / Frontend ----
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn-integrity
+.cache/
+dist/
+build/
+*.tgz
+
+# ---- Python / Backend ----
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+.eggs/
+*.whl
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.tox/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+nosetests.xml
+
+# ---- Environment Variables ----
+.env
+.env.local
+.env.*.local
+*.env
+
+# ---- Docker ----
+docker-compose.override.yml
+
+# ---- Logs ----
+*.log
+logs/
+
+# ---- Large Data / Cache ----
+tle_cache.json
+
+# ---- Archives / Binaries ----
+*.zip
+
+# ---- Misc ----
+*.bak
+*.tmp
+*.temp
+
+# ===========================================
+# Unused 3D source assets (NOT referenced by the app).
+# The app only uses frontend/assets/asteroid.glb and
+# frontend/assets/earth.png (see js/orbit-viewer.js).
+# The raw FBX/8K-texture sources below are dead weight
+# (~20 MB) and are kept out of the deployable repo.
+# ===========================================
+earth/
+sky-pano-milkyway/
+1999 RQ36 asteroid.glb
+frontend/assets/milkyway.fbx
+
+# ---- Dev / report tooling (not part of the app) ----
+backend/extract_logos.py
+backend/generate_report.py
+backend/image_p1_0.png
+backend/logo_0.png
+backend/data_generator.py
+Vyoma_Project_Report.pdf
+VIDEO_SCRIPT.md
+docker-compose.yml
