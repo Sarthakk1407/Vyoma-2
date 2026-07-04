@@ -33,12 +33,12 @@ def _cache_age_seconds():
         return None
     return time.time() - cache.get("fetched_at", 0)
 
-# Real debris catalogs from Celestrak (major fragmentation events)
-_DEBRIS_GROUPS = [
-    "cosmos-1408-debris",   # Russian ASAT test 2021
-    "fengyun-1c-debris",    # Chinese ASAT test 2007
-    "iridium-33-debris",    # Iridium-Cosmos collision 2009
-    "cosmos-2251-debris",   # Iridium-Cosmos collision 2009
+# Full real debris + rocket body catalogs from Celestrak (entire NORAD SATCAT)
+_EXTRA_CATALOG_URLS = [
+    # ~10,000 catalogued debris fragments (every object named "* DEB")
+    "https://celestrak.org/NORAD/elements/gp.php?NAME=DEB&FORMAT=tle",
+    # ~2,000 spent rocket bodies ("* R/B")
+    "https://celestrak.org/NORAD/elements/gp.php?NAME=R%2FB&FORMAT=tle",
 ]
 
 def _parse_tle_text(text):
@@ -62,17 +62,25 @@ def _fetch_from_celestrak():
     if response.status_code == 200:
         triples.extend(_parse_tle_text(response.text))
 
-    # Real debris catalogs — best effort, skip any group that fails
-    for group in _DEBRIS_GROUPS:
+    # Full debris + rocket-body catalogs — best effort, skip any that fails
+    for url in _EXTRA_CATALOG_URLS:
         try:
-            url = f"https://celestrak.org/NORAD/elements/gp.php?GROUP={group}&FORMAT=tle"
-            resp = requests.get(url, headers=headers, timeout=20)
+            resp = requests.get(url, headers=headers, timeout=60)
             if resp.status_code == 200:
                 triples.extend(_parse_tle_text(resp.text))
         except Exception:
             continue
 
-    return triples or None
+    # Dedupe by NORAD catalog number (line1 cols 3-7), keep first occurrence
+    seen = set()
+    unique = []
+    for t in triples:
+        norad_id = t["line1"][2:7].strip()
+        if norad_id not in seen:
+            seen.add(norad_id)
+            unique.append(t)
+
+    return unique or None
 
 def _generate_mock():
     mock_satellites = []
